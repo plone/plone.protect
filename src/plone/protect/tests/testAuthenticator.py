@@ -10,6 +10,8 @@ from plone.protect.tests.case import MockRequest
 from unittest import defaultTestLoader
 from unittest import TestSuite
 from zExceptions import Forbidden
+from ZPublisher import zpublish
+from ZPublisher import zpublish_mark
 from ZPublisher.HTTPRequest import HTTPRequest
 
 import hmac
@@ -141,6 +143,33 @@ class DecoratorTests(KeyringTestCase):
             )(),
             True,
         )
+
+    def testNoDocstring(self):
+        # The ZPublisher only publishes methods with a docstring.
+        # A method without a docstring must not get one from the decorator,
+        # otherwise it would become publishable.
+        def func(REQUEST=None):
+            return 1
+
+        self.assertIsNone(protect(check)(func).__doc__)
+
+    def testKeepsDocstring(self):
+        def func(REQUEST=None):
+            """func doc"""
+            return 1
+
+        self.assertEqual(protect(check)(func).__doc__, "func doc")
+
+    def testKeepsZpublishMark(self):
+        # @zpublish(False) must keep working when it is applied before protect.
+        @protect(check)
+        @zpublish(False)
+        def func(REQUEST=None):
+            """func doc"""
+            return 1
+
+        self.assertIs(zpublish_mark(func), False)
+        self.assertEqual(func(), 1)
 
 
 def test_suite():

@@ -1,0 +1,8 @@
+Fix the ``protect`` decorator making methods publishable.
+The ZPublisher only publishes methods that have a docstring, or that are marked with ``ZPublisher.zpublish``.
+When the decorated method had no docstring, the decorator gave it the docstring ``"None"``, so it could be called through the web anyway.
+Now such a method stays unpublishable.
+If you relied on calling such a method through the web, it now gives a 404 Not Found.
+Give it a docstring or mark it with ``@zpublish`` to make it publishable again.
+Also keep the attributes of the decorated method, so ``@zpublish`` works in any order with ``protect``.
+@mauritsvanrees

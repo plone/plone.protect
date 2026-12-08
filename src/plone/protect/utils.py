@@ -85,7 +85,16 @@ class protect:
         facade_globs = dict(_curried=_curried, _default=_default)
         name = callable.__name__
         exec(buildfacade(name, callable, callable.__doc__), facade_globs)
-        return facade_globs[name]
+        facade = facade_globs[name]
+        # The ZPublisher only publishes methods with a docstring.
+        # Older AccessControl versions give the facade the docstring "None"
+        # when the callable has no docstring, which would make it publishable.
+        facade.__doc__ = callable.__doc__
+        # Keep the attributes of the callable, like functools.wraps does.
+        # For example the mark of ``ZPublisher.zpublish`` that says whether
+        # the callable may be published.
+        facade.__dict__.update(getattr(callable, "__dict__", {}))
+        return facade
 
 
 def addTokenToUrl(url, req=None, manager=None):
